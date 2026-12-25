@@ -6,17 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="assets/css/index.css">
-    <script src="assets/js/script.js" defer></script>
+    <link rel="stylesheet" href="assets/css/index.css?v=4.1">
+    <link rel="stylesheet" href="assets/css/modeles.css?v=4.1">
+    <script src="assets/js/script.js?v=4.1" defer></script>
     <title>Générateur de CV moderne</title>
     <script id="palettes-cv" type="application/json"><?= json_encode($palettes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <script id="modeles-cv" type="application/json"><?= json_encode(['visuels' => $modeles, 'ats' => $modelesATS, 'deuxColonnes' => $modelesDeuxColonnes], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 </head>
 <body>
     <main class="page-shell px-3">
         <section class="hero-zone">
             <p class="eyebrow">Générateur de CV</p>
             <h1 class="app-title">Créez un CV moderne en quelques minutes</h1>
-            <p class="app-subtitle">Choisissez parmi 9 modèles et 16 couleurs, puis téléchargez votre CV en PDF texte.</p>
+            <p class="app-subtitle">Choisissez parmi <?= count($modeles) ?> modèles classiques, <?= count($modelesATS) ?> modèles adaptés aux ATS et <?= count($palettes) ?> couleurs pastel. Téléchargez votre CV en PDF A4.</p>
         </section>
 
         <div class="container-fluid app-layout">
@@ -28,15 +30,15 @@
                         <div class="col-md-6">
                             <label for="modele" class="form-label">Modèle de CV</label>
                             <select name="modele" id="modele" class="form-select">
-                                <?php foreach ($modeles as $valeur => $libelle): ?>
+                                <?php foreach ($modelesATS as $valeur => $libelle): ?>
                                     <option value="<?= $valeur ?>"><?= $libelle ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Couleur principale</label>
-                            <div class="theme-grid" aria-label="Choix de la couleur du CV">
+                            <label class="form-label">Couleur pastel <span class="form-help">(<?= count($palettes) ?>)</span></label>
+                            <div class="theme-grid" role="group" aria-label="Choix de la couleur du CV">
                                 <?php foreach ($palettes as $theme => $palette): ?>
                                     <label class="theme-choice<?= $theme === 'bleu' ? ' is-active' : '' ?>" style="--pastille-claire: <?= $palette[2] ?>; --pastille-milieu: <?= $palette[3] ?>; --pastille: <?= $palette[1] ?>;">
                                         <input type="radio" name="couleur" value="<?= $palette[1] ?>" data-theme="<?= $theme ?>" <?= $theme === 'bleu' ? 'checked' : '' ?>>
@@ -44,13 +46,14 @@
                                     </label>
                                 <?php endforeach; ?>
                             </div>
+                            <p class="form-help">Faites défiler les couleurs pour voir toutes les palettes.</p>
                         </div>
                     </div>
 
                     <div class="section-card mt-3">
                         <input type="hidden" name="ats" value="0">
                         <label class="form-check-label" for="ats"><input type="checkbox" class="form-check-input me-2" id="ats" name="ats" value="1" checked>Favoriser la lecture par les ATS (recommandé)</label>
-                        <p class="form-help" id="conseil_ats" role="status">Une colonne, sans photo, avec du texte sélectionnable. Le style et la couleur choisis sont conservés.</p>
+                        <p class="form-help" id="conseil_ats" role="status">Une colonne, sans photo, avec du texte sélectionnable. Choisissez un modèle adapté aux ATS et sa couleur.</p>
                         <p class="form-help">Indiquez le poste, l’entreprise et les missions pour chaque expérience ; le diplôme et l’établissement pour chaque formation. Saisissez les entrées de la plus récente à la plus ancienne et utilisez les mots-clés de l’offre qui correspondent à votre parcours. Aucun résultat auprès de tous les ATS ne peut être garanti.</p>
                     </div>
 
@@ -234,44 +237,46 @@
                         <p id="aide_nom_fichier" class="form-help">L’extension .pdf est ajoutée automatiquement. Si ce champ est vide, le fichier sera nommé cv.pdf.</p>
                     </div>
 
+                    <p class="form-help mt-3">Le PDF est ajusté automatiquement pour tenir sur une page A4. Si le contenu est trop long, raccourcissez-le pour garder un texte lisible.</p>
                     <button class="btn btn-primary btn-lg rounded-pill mt-4" type="submit">Télécharger mon CV en PDF</button>
+                    <p id="statut_export" class="form-help" role="status" aria-live="polite"></p>
                 </form>
             </div>
 
             <aside class="preview-panel">
-                <div id="previsualisation_cv" class="preview-card modele-moderne mode-ats" style="--couleur-cv: #4fb9f5; --couleur-cv-clair: #dff5ff; --couleur-cv-milieu: #8edcff; --couleur-cv-texte: #135d9d;">
+                <div id="previsualisation_cv" class="preview-card modele-moderne mode-ats colonne-unique" style="--couleur-cv: <?= $palettes['bleu'][1] ?>; --couleur-cv-clair: <?= $palettes['bleu'][2] ?>; --couleur-cv-milieu: <?= $palettes['bleu'][3] ?>; --couleur-cv-texte: <?= $palettes['bleu'][4] ?>;">
                     <p class="preview-label">Prévisualisation</p>
-                    <p class="form-help mb-3">Aperçu indicatif : les sauts de page sont calculés dans le PDF A4.</p>
+                    <p class="form-help mb-3">Aperçu indicatif : les espacements sont ajustés lors de l’export sur une page A4.</p>
 
-                    <div class="preview-top">
+                    <div class="preview-top cv-entete">
                         <div class="photo-preview" id="bloc_photo_preview">
                             <img src="" alt="Photo de profil" id="photo_preview" class="d-none">
                             <span id="photo_placeholder">Photo</span>
                         </div>
                         <div>
-                            <div class="preview-name"><span id="previsualisation_prenom">Prénom</span> <span id="previsualisation_nom">Nom</span></div>
-                            <p id="previsualisation_titre" class="preview-title">Titre du CV</p>
-                            <p class="preview-contact"><span id="previsualisation_adresse">Adresse</span> · <span id="previsualisation_numero">Téléphone</span> · <span id="previsualisation_email">Email</span> · <span id="previsualisation_age">Âge</span></p>
+                            <div class="preview-name cv-nom"><span id="previsualisation_prenom">Prénom</span> <span id="previsualisation_nom">Nom</span></div>
+                            <p id="previsualisation_titre" class="preview-title cv-titre">Titre du CV</p>
+                            <p class="preview-contact cv-contact"><span id="previsualisation_adresse">Adresse</span> · <span id="previsualisation_numero">Téléphone</span> · <span id="previsualisation_email">Email</span> · <span id="previsualisation_age">Âge</span></p>
                         </div>
                     </div>
 
                     <div class="preview-layout">
-                        <div class="preview-sidebar">
-                            <h2>Compétences</h2>
+                        <div class="preview-sidebar cv-lateral">
+                            <h2 class="cv-rubrique">Compétences</h2>
                             <ul>
                                 <li id="previsualisation_competence1">Compétence</li>
                                 <li id="previsualisation_competence2">Compétence</li>
                                 <li id="previsualisation_competence3">Compétence</li>
                             </ul>
 
-                            <h2>Langues</h2>
+                            <h2 class="cv-rubrique">Langues</h2>
                             <ul>
                                 <li id="previsualisation_langue1">Langue</li>
                                 <li id="previsualisation_langue2">Langue</li>
                                 <li id="previsualisation_langue3">Langue</li>
                             </ul>
 
-                            <h2>Centres d’intérêt</h2>
+                            <h2 class="cv-rubrique">Centres d’intérêt</h2>
                             <ul>
                                 <li id="previsualisation_centreinteret1">Centre d'intérêt</li>
                                 <li id="previsualisation_centreinteret2">Centre d'intérêt</li>
@@ -279,29 +284,29 @@
                             </ul>
                         </div>
 
-                        <div class="preview-main">
-                            <h2>Profil</h2>
+                        <div class="preview-main cv-principal">
+                            <h2 class="cv-rubrique">Profil</h2>
                             <p id="previsualisation_description">Courte présentation</p>
 
-                            <h2>Expériences professionnelles</h2>
+                            <h2 class="cv-rubrique">Expériences professionnelles</h2>
                             <div id="previsualisation_experiencepro1" class="preview-item">
-                                <p class="preview-date"><span id="previsualisation_anneedebutexppro1">Début</span> - <span id="previsualisation_anneefinexppro1">Fin</span></p>
+                                <p class="preview-date cv-date"><span id="previsualisation_anneedebutexppro1">Début</span> - <span id="previsualisation_anneefinexppro1">Fin</span></p>
                                 <p id="previsualisation_experience1">Description de l'expérience</p>
                             </div>
-                            <div id="previsualisation_experiencepro2" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebutexppro2">Début</span> - <span id="previsualisation_anneefinexppro2">Fin</span></p><p id="previsualisation_experience2">Description de l'expérience</p></div>
-                            <div id="previsualisation_experiencepro3" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebutexppro3">Début</span> - <span id="previsualisation_anneefinexppro3">Fin</span></p><p id="previsualisation_experience3">Description de l'expérience</p></div>
-                            <div id="previsualisation_experiencepro4" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebutexppro4">Début</span> - <span id="previsualisation_anneefinexppro4">Fin</span></p><p id="previsualisation_experience4">Description de l'expérience</p></div>
-                            <div id="previsualisation_experiencepro5" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebutexppro5">Début</span> - <span id="previsualisation_anneefinexppro5">Fin</span></p><p id="previsualisation_experience5">Description de l'expérience</p></div>
+                            <div id="previsualisation_experiencepro2" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebutexppro2">Début</span> - <span id="previsualisation_anneefinexppro2">Fin</span></p><p id="previsualisation_experience2">Description de l'expérience</p></div>
+                            <div id="previsualisation_experiencepro3" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebutexppro3">Début</span> - <span id="previsualisation_anneefinexppro3">Fin</span></p><p id="previsualisation_experience3">Description de l'expérience</p></div>
+                            <div id="previsualisation_experiencepro4" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebutexppro4">Début</span> - <span id="previsualisation_anneefinexppro4">Fin</span></p><p id="previsualisation_experience4">Description de l'expérience</p></div>
+                            <div id="previsualisation_experiencepro5" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebutexppro5">Début</span> - <span id="previsualisation_anneefinexppro5">Fin</span></p><p id="previsualisation_experience5">Description de l'expérience</p></div>
 
-                            <h2>Formations</h2>
+                            <h2 class="cv-rubrique">Formations</h2>
                             <div id="previsualisation_formation1" class="preview-item">
-                                <p class="preview-date"><span id="previsualisation_anneedebut1">Début</span> - <span id="previsualisation_anneefin1">Fin</span></p>
+                                <p class="preview-date cv-date"><span id="previsualisation_anneedebut1">Début</span> - <span id="previsualisation_anneefin1">Fin</span></p>
                                 <p id="previsualisation_titreformation1">Titre de la formation</p>
                             </div>
-                            <div id="previsualisation_formation2" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebut2">Début</span> - <span id="previsualisation_anneefin2">Fin</span></p><p id="previsualisation_titreformation2">Titre de la formation</p></div>
-                            <div id="previsualisation_formation3" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebut3">Début</span> - <span id="previsualisation_anneefin3">Fin</span></p><p id="previsualisation_titreformation3">Titre de la formation</p></div>
-                            <div id="previsualisation_formation4" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebut4">Début</span> - <span id="previsualisation_anneefin4">Fin</span></p><p id="previsualisation_titreformation4">Titre de la formation</p></div>
-                            <div id="previsualisation_formation5" class="preview-item d-none"><p class="preview-date"><span id="previsualisation_anneedebut5">Début</span> - <span id="previsualisation_anneefin5">Fin</span></p><p id="previsualisation_titreformation5">Titre de la formation</p></div>
+                            <div id="previsualisation_formation2" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebut2">Début</span> - <span id="previsualisation_anneefin2">Fin</span></p><p id="previsualisation_titreformation2">Titre de la formation</p></div>
+                            <div id="previsualisation_formation3" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebut3">Début</span> - <span id="previsualisation_anneefin3">Fin</span></p><p id="previsualisation_titreformation3">Titre de la formation</p></div>
+                            <div id="previsualisation_formation4" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebut4">Début</span> - <span id="previsualisation_anneefin4">Fin</span></p><p id="previsualisation_titreformation4">Titre de la formation</p></div>
+                            <div id="previsualisation_formation5" class="preview-item d-none"><p class="preview-date cv-date"><span id="previsualisation_anneedebut5">Début</span> - <span id="previsualisation_anneefin5">Fin</span></p><p id="previsualisation_titreformation5">Titre de la formation</p></div>
                         </div>
                     </div>
                 </div>

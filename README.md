@@ -1,111 +1,91 @@
-# Générateur de CV — 9 modèles, 16 couleurs
+# Générateur de CV — version 4.1
 
-Le champ **Nom du fichier PDF**, juste avant le bouton de téléchargement, permet de choisir le nom du CV exporté, par exemple `CV-Teddy-Sibu`. L’extension `.pdf` est ajoutée automatiquement, même si elle a déjà été saisie. Un champ vide conserve le nom `cv.pdf`. Les accents, espaces, chiffres, tirets, traits de soulignement et parenthèses sont conservés ; les autres caractères sont remplacés et la longueur est limitée côté serveur. Ce choix ne change pas le titre inscrit dans le CV.
-
-Le formulaire, les cartes pastel, la grande prévisualisation, les boutons et les technologies d’origine sont conservés : PHP, CSS, JavaScript sans framework et Dompdf. Aucune nouvelle dépendance.
+Le formulaire, les cartes pastel, les boutons, la grande prévisualisation et les technologies d'origine sont conservés : PHP, CSS, JavaScript sans framework et Dompdf. Aucun nouveau paquet à installer.
 
 ## Modèles et couleurs
 
-- Modèles d’origine : Moderne, Classique, Sidebar.
-- Nouveaux modèles : Épuré (filet discret), Élégant (typographie serif), Professionnel (titres sur fond clair), Compact (espacements réduits), Académique (titres soulignés), Essentiel (accents latéraux).
-- Couleurs : Bleu, Rouge, Orange, Rose, Jaune, Vert, Violet, Lavande, Prune, Corail, Turquoise, Menthe, Sauge, Beige, Marine, Ardoise.
-- Les palettes pastel et leurs couleurs de texte contrastées sont partagées par le formulaire et le PDF dans `config.php`.
+Le menu Modèle de CV change lorsque l'option ATS est activée ou désactivée. Le dernier modèle sélectionné dans chaque mode est mémorisé pendant la visite.
 
-## Mode ATS recommandé
+- 15 modèles visuels : Moderne, Classique, Sidebar, Épuré, Élégant, Professionnel, Compact, Académique, Essentiel, Signature, Studio, Horizon, Bicolore, Magazine, Corporate.
+- 15 modèles en mode ATS : les 9 styles d'origine adaptés à une seule colonne, ainsi que ATS – Sobre, Exécutif, Chronologique, Minimal, Technique et Premium.
+- 28 palettes pastel dans les deux modes : les 16 couleurs précédentes et Anthracite, Noir, Pétrole, Émeraude, Olive, Moutarde, Terracotta, Bordeaux, Cerise, Indigo, Ciel, Sable.
 
-L’option « Favoriser la lecture par les ATS » est activée par défaut pour les neuf modèles. Elle conserve les variations visuelles du modèle et la palette, tout en générant :
+Les 21 styles distincts sont définis dans `config.php`, et les nouveaux styles sont partagés entre l'aperçu et le PDF dans `assets/css/modeles.css`. La version 4.1 adoucit les 28 palettes : les fonds, bandeaux et bordures sont pastel, y compris Bicolore. Chaque palette possède un ton de texte foncé pour assurer la lisibilité des titres sur fond pastel. Le design du formulaire et les fonctions d’export A4 restent identiques.
 
-- une seule colonne, sans tableau de mise en page ni photo ;
-- du véritable texte sélectionnable et copiable dans le PDF A4 ;
-- des coordonnées dans le corps du document, avec des libellés explicites ;
-- les rubriques Profil, Expériences professionnelles, Formations, Compétences, Langues, Centres d’intérêt, lorsque ces informations sont renseignées ;
-- une police classique avec prise en charge des accents, sans espacement artificiel des lettres ;
-- aucune donnée fictive ou rubrique « Non renseigné » dans le document exporté.
+## Mode ATS (activé par défaut)
 
-Les six nouveaux modèles restent sur une colonne même si l’option est désactivée. Les trois modèles d’origine retrouvent alors leurs deux colonnes et autorisent la photo, comme les six autres modèles. Le mode visuel à deux colonnes est moins prudent pour une candidature via un ATS.
+Le document ATS utilise une seule colonne, du véritable texte sélectionnable, une police classique, des rubriques conventionnelles et des coordonnées dans le corps du document. Aucune photo ni tableau de mise en page ne figure dans le PDF ATS. Les textes vides sont omis et les informations sont conservées dans l'ordre saisi.
 
-**Il ne s’agit pas d’une certification ATS ni d’une garantie de sélection.** Le logiciel utilisé par le recruteur, le contenu du CV et sa correspondance avec l’offre restent déterminants. L’aperçu du site est indicatif : la pagination est calculée à l’export PDF. Le générateur n’impose pas une page ; un parcours long peut en occuper plusieurs.
+Saisissez les expériences et formations de la plus récente à la plus ancienne. Indiquez le poste, l'entreprise, les missions, le diplôme et l'établissement. Reprenez les mots-clés pertinents de l'offre sans inventer d'informations. Un CV adapté à l'ATS ne garantit pas la réussite auprès de tous les logiciels.
 
-Conseils : saisir chaque expérience avec son intitulé de poste, l’entreprise, la ville et les missions ; chaque formation avec le diplôme et l’établissement. Utiliser des dates cohérentes (par exemple 01/2025), ranger les expériences et formations de la plus récente à la plus ancienne, et reprendre les mots-clés pertinents de l’offre sans inventer de compétences. Les champs de dates acceptent maintenant également « Aujourd’hui ». Les données restent dans l’ordre saisi.
+## Une seule page A4
 
-Référence utilisée pour les choix de structure : [Greenhouse — Unsuccessful resume parse](https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse), consultée le 15 octobre 2026.
+Le fichier `pdf.php` essaie jusqu'à trois densités de mise en page : standard, resserrée et compacte. Il diminue les espacements, les marges et, si nécessaire, la taille du texte, avec une limite de 9,5 points pour le corps du CV. Il vérifie le nombre de pages calculé par Dompdf et les limites de rendu des textes, images et lignes de tableau.
 
-## Correctifs inclus
+Si le rendu ne tient toujours pas sur une page, l'export renvoie un message explicite. Le formulaire reste ouvert avec toutes les saisies. Raccourcissez les descriptions ou sélectionnez un modèle plus compact et réessayez. Aucun contenu n'est volontairement tronqué ni masqué pour faire tenir le CV. L'aperçu reste indicatif : le moteur PDF décide de la densité finale.
 
-- Les formations et expériences retirées avec « Supprimer » sont désactivées dans le formulaire et ne sont plus exportées. « Ajouter » réactive leur contenu tant que la page reste ouverte.
-- Les blocs masqués sont exclus dès l’initialisation.
-- Les couleurs pastel ne sont plus utilisées comme couleur de texte sur fond blanc : chaque palette possède un ton de texte plus foncé.
-- Les sauts de ligne sont conservés dans l’aperçu et le PDF.
-- Les champs envoyés sous forme de tableaux inattendus sont ignorés côté serveur.
-- Les photos acceptent désormais jusqu’à 10 Mo (10 × 1 024 × 1 024 octets). Elles sont préparées en JPEG, redimensionnées à 1 000 pixels maximum sur le grand côté et ignorées à l’export ATS.
-- Le PDF ne charge aucune ressource distante.
+Le champ Nom du fichier PDF permet de personnaliser le téléchargement (exemple : CV-Teddy-Sibu). L'extension .pdf est automatique. Le téléchargement conserve les accents, espaces, tirets, chiffres, traits de soulignement et parenthèses autorisés. Un champ vide donne cv.pdf.
 
-## Fichiers principaux
+## Photos jusqu'à 10 Mo
+
+Le navigateur convertit les images qu'il sait lire en JPEG, au maximum 1 000 pixels sur le grand côté. Si nécessaire, `photo.php` tente une conversion côté serveur via Imagick ou GD. JPG, PNG, GIF, WebP, BMP, SVG, AVIF et d'autres formats sont possibles selon les décodeurs ; HEIC/HEIF, TIFF, JXL, JP2 ou PSD nécessitent des décodeurs compatibles. Les fichiers animés deviennent des images fixes. Une photo originale peut peser jusqu'à 10 Mo (10 × 1 024 × 1 024 octets) ; les petites photos restent acceptées.
+
+Le JPEG préparé remplace le fichier original lors de l'export. Le mode ATS ne transmet ni la photo ni le JPEG. Les métadonnées sont retirées de la version préparée et aucune photo n'est stockée durablement par le site.
+
+## Structure du code
 
 - `index.php` : formulaire et aperçu.
-- `config.php` : liste commune des modèles et des palettes.
-- `assets/css/index.css` : design d’origine et variantes.
-- `assets/js/script.js` : aperçu et interactions en JavaScript simple.
-- `export.php` : lecture du formulaire et export Dompdf.
-- `cv.php` : gabarit du PDF et variantes de présentation.
-- `images.php` : validation et conversion des photos en JPEG pour le PDF.
-- `photo.php` : conversion de secours pour les formats non décodés par le navigateur.
-- `.user.ini` : limites PHP-FPM des envois et de la mémoire.
-- `vendor/`, `composer.json`, `composer.lock` : dépendances d’origine, conservées.
+- `config.php` : modèles visuels et ATS, modèles à deux colonnes, palettes.
+- `assets/css/index.css` : design du site et styles d'aperçu existants.
+- `assets/css/modeles.css` : styles communs des nouveaux modèles.
+- `assets/js/script.js` : aperçu, couleurs, photos, ajout/retrait, téléchargement.
+- `export.php` : validation des données et réponse HTTP.
+- `cv.php` : contenu HTML et mise en page du CV.
+- `pdf.php` : rendu A4 et contrôle de la pagination.
+- `images.php`, `photo.php` : conversion des photos.
+- `.user.ini`, `demarrer.sh` : limites PHP et lancement local.
+- `vendor/`, `composer.json`, `composer.lock` : Dompdf et dépendances déjà fournies.
 
-Le fichier historique `assets/script.js` n’est pas utilisé par la page. Le script actif est `assets/js/script.js`.
+Le fichier historique `assets/script.js` n'est pas utilisé. Le script actif est `assets/js/script.js`.
 
-## Mise à jour sur o2switch
+## Lancer le site en local
 
-1. Faire une sauvegarde des fichiers du site existant.
-2. Décompresser l’archive.
-3. Envoyer **le contenu** du dossier `generateur-cv-o2switch-ready` dans le dossier du site ou sous-domaine et remplacer les fichiers correspondants. Ne pas oublier `config.php`, `images.php`, `photo.php`, `.user.ini` et `vendor/`. Activer l’affichage des fichiers cachés dans le gestionnaire de fichiers pour envoyer `.user.ini`.
-4. Utiliser PHP **8.1 ou ultérieur**, avec les extensions DOM/XML, mbstring et GD pour les photos. Aucun accès à une base de données n’est nécessaire.
-5. Recharger la page en vidant le cache navigateur pour récupérer le CSS et le JavaScript modifiés.
-6. Remplir un exemple puis télécharger un PDF avec le mode ATS activé. Vérifier les coordonnées, les accents, la présence de toutes les expériences et la pagination. Copier le texte du PDF dans un éditeur pour contrôler son ordre de lecture.
-7. Essayer aussi un autre modèle et une autre couleur, puis ajouter et retirer une expérience avant de télécharger à nouveau.
-
-## Vérifications de cette livraison
-
-La syntaxe JavaScript et les interactions principales sont contrôlées avec un DOM de test : choix des neuf modèles, choix des seize palettes, bascule ATS, saisie de texte et ajout/retrait des blocs. La structure HTML et les liaisons entre champs et aperçu sont vérifiées, ainsi que le contraste des couleurs de texte.
-
-Le présent environnement ne dispose pas de PHP : la syntaxe PHP et le rendu final Dompdf ne peuvent pas y être exécutés. Les étapes 6 et 7 ci-dessus restent donc à valider sur l’hébergement PHP ; aucun test auprès d’un ATS propriétaire n’a été réalisé.
-
-Pour lancer le site en local **si PHP est déjà installé** :
+PHP 8.1 ou ultérieur, DOM/XML et mbstring sont nécessaires. GD ou Imagick est recommandé pour les images. Depuis le dossier décompressé :
 
 ```bash
-php -d upload_max_filesize=10M -d post_max_size=16M -d memory_limit=256M -S localhost:8000
-```
-
-Puis ouvrir `http://localhost:8000` depuis le dossier du projet.
-
-## Photos : formats et fichiers de 10 Mo
-
-La limite de **10 Mo est un maximum**, pas un poids minimum : les petites images restent acceptées. Le sélecteur permet les fichiers image, y compris les extensions HEIC/HEIF, TIFF, SVG, AVIF, WebP, GIF, BMP, ICO, JXL, JP2 et PSD.
-
-1. Le navigateur essaie de décoder l’image et la transforme localement en JPEG sur fond blanc, au maximum 1 000 pixels sur le grand côté, sans agrandir les petites photos. Cela permet notamment l’utilisation de SVG sans envoyer de SVG brut à Dompdf. Les fichiers animés deviennent une photo fixe.
-2. Si le navigateur ne peut pas lire le fichier, `photo.php` essaie de le convertir sur le serveur avec Imagick puis GD. HEIC/HEIF, TIFF, JXL, JP2 et PSD dépendent des décodeurs et de la politique ImageMagick réellement disponibles. La première image/page est utilisée.
-3. L’aperçu et le PDF utilisent la même image préparée. La conversion retire les métadonnées de la version JPEG, qui reste dans le formulaire ; aucun fichier photo n’est enregistré durablement par le site.
-4. En cas de format non décodable, de fichier corrompu ou trop lourd, un message s’affiche et la photo n’est pas ajoutée. Le téléchargement est suspendu pendant la préparation pour éviter un PDF avec une ancienne photo.
-
-**Tous les formats d’image existants ne peuvent pas être garantis sur tous les hébergements.** Le fichier est contrôlé par son contenu ; les fichiers non image ne sont pas admis par la conversion serveur. Les fichiers SVG sont convertis uniquement dans le navigateur. La solution n’ajoute aucune bibliothèque JavaScript ni dépendance Composer. Sans JavaScript, les formats décodables par le serveur restent utilisables à l’export, mais les interactions d’aperçu ne sont pas disponibles.
-
-Sur o2switch, vérifier dans la configuration PHP : `upload_max_filesize = 10M`, `post_max_size = 16M`, et `memory_limit = 256M`. Le `.user.ini` fourni propose ces valeurs pour PHP-FPM/CGI ; l’hébergeur peut imposer ses propres limites et la prise en compte du fichier peut prendre quelques minutes. Le serveur de développement `php -S` nécessite les options `-d` montrées plus haut. GD est recommandé ; Imagick avec ses codecs étend la prise en charge. Le repli GD est limité aux images de 25 mégapixels pour éviter une consommation excessive de mémoire ; les grandes images décodables par le navigateur sont réduites avant l’export.
-
-Vérifications supplémentaires : contrôles JavaScript avec simulation des chemins de conversion (navigateur, serveur, erreur), fichiers en dessous de 10 Mo et exactement à 10 Mo, refus au-dessus, et changement rapide de sélection. Ces contrôles ne remplacent pas l’exécution réelle des décodeurs. PHP et les décodeurs serveur n’ont pas pu être exécutés dans cet environnement ; le rendu PDF, la configuration des envois et les formats disponibles restent à vérifier sur l’hébergement.
-
-Documentation : [PHP GD — imagecreatefromstring](https://www.php.net/manual/fr/function.imagecreatefromstring.php), [Imagick — queryFormats](https://www.php.net/manual/fr/imagick.queryformats.php).
-
-## Correctif : téléchargement bloqué par la limite PHP de 8 Mo
-
-Si le message indique `POST Content-Length ... exceeds the limit of 8388608 bytes`, le serveur local conserve une limite de 8 Mo pour l’envoi total. Arrêter le serveur avec Ctrl + C, puis lancer, depuis le dossier du projet :
-
-```bash
+cd generateur-cv-o2switch-ready
 bash demarrer.sh
 ```
 
-Ce script utilise les options PHP `-d` nécessaires. Le fichier `.user.ini` ne configure pas le serveur de développement démarré avec `php -S`.
+Ouvrez http://localhost:8000. Pour arrêter : Ctrl + C.
 
-Le formulaire ne transmet plus la photo originale à l’export lorsque sa version JPEG préparée est disponible. En mode ATS, aucune version de la photo n’est envoyée à l’export. Le fichier sélectionné est conservé dans le formulaire pour pouvoir changer d’option ensuite. Le transfert initial vers le convertisseur serveur, lorsqu’il est nécessaire pour un format spécial, reste soumis à la configuration des envois de PHP.
+Le script lance PHP avec upload_max_filesize=10M, post_max_size=16M et memory_limit=256M. En cas d'erreur POST supérieure à 8 Mo, utilisez ce script plutôt que php -S seul.
 
-Tests : vérification de la charge envoyée dans les trois cas (mode ATS, JPEG préparé, fichier original sans conversion), conservation des champs du CV et de la sélection photo ; contrôle de la syntaxe du script Bash. Le rendu final Dompdf reste à vérifier sur PHP.
+## Mise à jour sur o2switch
+
+1. Sauvegarder la version en ligne.
+2. Envoyer **le contenu** du dossier generateur-cv-o2switch-ready dans la racine du site ou sous-domaine.
+3. Remplacer les fichiers correspondants, y compris les nouveaux fichiers pdf.php et assets/css/modeles.css. Ne pas oublier vendor/ et .user.ini (afficher les fichiers cachés).
+4. Utiliser PHP 8.1 ou ultérieur avec les extensions indiquées ci-dessus. Aucune base de données nécessaire.
+5. Contrôler que la configuration du serveur autorise les photos de 10 Mo.
+
+## Vérification sur PHP avant mise en ligne
+
+Cette version a fait l'objet de vérifications statiques et de simulations du DOM en JavaScript : les 30 choix mode/modèle, les 28 palettes pastel dans les deux modes, la mémorisation du modèle, la saisie et le retrait des blocs, le nom de fichier UTF-8, le rejet simulé d'un CV trop long, l'exclusion des photos du formulaire ATS. Contrôle des 28 nouvelles palettes de la version 4.1 : les tons des titres ont un contraste minimum de 5:1 sur leur fond pastel principal, les deux nuances claires et le blanc. La syntaxe JavaScript et Bash a été vérifiée.
+
+Le moteur PHP et le navigateur Chromium exécutable ne sont pas disponibles dans l'environnement de création. Le rendu Dompdf réel, la syntaxe PHP exécutée, l'aspect visuel final et l'extraction de texte PDF doivent être contrôlés sur un serveur PHP. Aucun logiciel ATS propriétaire n'a été testé.
+
+- Générer un CV ATS avec plusieurs expériences et formations, puis tester deux nouveaux styles et deux palettes.
+- Vérifier le nombre de pages indiqué par le lecteur PDF, les accents et le texte sélectionnable. Copier le texte pour vérifier son ordre et la présence de toutes les informations.
+- Désactiver le mode ATS et tester les modèles Studio, Bicolore ou Magazine avec photo.
+- Saisir un texte très long : le téléchargement doit soit produire un PDF complet d'une page, soit afficher l'erreur de longueur, avec les saisies toujours présentes.
+- Vérifier que le téléchargement conserve le nom personnalisé.
+
+Optionnel, depuis un terminal équipé de pdfinfo et pdftotext (Poppler), après téléchargement :
+
+```bash
+pdfinfo CV.pdf
+pdftotext CV.pdf -
+```
+
+La commande pdfinfo doit indiquer Pages: 1 et une taille A4. Le texte extrait doit reprendre les informations saisies dans leur ordre naturel pour un modèle ATS.

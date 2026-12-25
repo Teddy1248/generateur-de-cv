@@ -2,10 +2,9 @@
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/config.php';
 require __DIR__ . '/images.php';
+require __DIR__ . '/pdf.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
-
-use Dompdf\Dompdf;
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -36,7 +35,9 @@ if ($nomFichier === '') {
 }
 
 $modele = champ('modele');
-$modelesAutorises = array_keys($modeles);
+// Chaque mode possède son propre catalogue, validé côté serveur.
+$ats = champ('ats') !== '0';
+$modelesAutorises = array_keys($ats ? $modelesATS : $modeles);
 if (!in_array($modele, $modelesAutorises, true)) {
     $modele = 'moderne';
 }
@@ -52,8 +53,6 @@ foreach ($palettes as $candidate) {
 $couleur = $palette[1];
 $couleurClaire = $palette[2];
 $couleurTexte = $palette[4];
-// L'absence du paramètre conserve le mode recommandé (anciens formulaires inclus).
-$ats = champ('ats') !== '0';
 
 $formations = [];
 for ($i = 1; $i <= 5; $i++) {
@@ -105,6 +104,20 @@ for ($i = 1; $i <= 3; $i++) {
     }
 }
 
+// Une limite généreuse évite de lancer le moteur PDF sur un texte démesuré.
+// Elle ne remplace pas la vérification réelle de la pagination.
+$tailleTexte = 0;
+foreach ($_POST as $cle => $valeur) {
+    if ($cle !== 'photo_convertie' && is_string($valeur)) {
+        $tailleTexte += mb_strlen($valeur, 'UTF-8');
+    }
+}
+if ($tailleTexte > 15000) {
+    http_response_code(422);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Votre CV contient trop de texte pour une page A4. Raccourcissez vos descriptions ; vos saisies restent conservées.');
+}
+
 $photoData = '';
 try {
     // Si PHP a rejeté tout le POST, ne pas produire un CV vide silencieusement.
@@ -125,19 +138,23 @@ try {
 } catch (RuntimeException $erreur) {
     http_response_code(422);
     header('Content-Type: text/plain; charset=UTF-8');
-    exit($erreur->getMessage() . "\nUtilisez le bouton Retour du navigateur pour corriger la photo.");
+    exit($erreur->getMessage());
 }
 
 ob_start();
 include __DIR__ . '/cv.php';
 $html = ob_get_clean();
 
-$pdf = new Dompdf();
-$pdf->set_option('isRemoteEnabled', false);
-$pdf->set_option('isFontSubsettingEnabled', true);
-$pdf->set_option('defaultFont', 'DejaVu Sans');
-$pdf->loadHtml($html, 'UTF-8');
-$pdf->setPaper('A4', 'portrait');
-$pdf->render();
-$pdf->stream($nomFichier . '.pdf', ['Attachment' => true]);
+$pdf = genererPdfA4($html);
+if ($pdf === null) {
+    http_response_code(422);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Votre CV est trop long pour une page A4 lisible. Raccourcissez les descriptions ou choisissez un modèle plus compact, puis réessayez. Toutes vos saisies sont conservées dans le formulaire.');
+}
+// Le nom UTF-8 fonctionne aussi lors du téléchargement JavaScript.
+$contenuPDF = $pdf->output();
+header('Content-Type: application/pdf');
+header('Content-Length: ' . strlen($contenuPDF));
+header("Content-Disposition: attachment; filename=\"cv.pdf\"; filename*=UTF-8''" . rawurlencode($nomFichier . '.pdf'));
+echo $contenuPDF;
 exit;

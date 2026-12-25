@@ -1,0 +1,63 @@
+/* Styles des CV : ce fichier est commun à l'aperçu et au PDF.
+   Les couleurs viennent de config.php. Les classes de structure
+   (cv-entete, cv-nom, cv-rubrique...) sont identiques dans les deux vues. */
+
+/* Six nouveaux modèles visuels. */
+.modele-signature .cv-entete {
+    background: white;
+    border-radius: 0;
+    border-top: 5px solid var(--couleur-cv);
+    border-bottom: 1px solid var(--couleur-cv-milieu);
+}
+.modele-signature .cv-nom { font-family: "DejaVu Serif", Georgia, serif; color: var(--couleur-cv-texte); }
+.modele-signature .cv-rubrique { border-bottom-color: var(--couleur-cv); }
+
+.modele-studio .cv-entete { background: var(--couleur-cv-clair); border-radius: 0; border-left: 6px solid var(--couleur-cv); }
+.modele-studio .cv-lateral { background: var(--couleur-cv-clair); padding: 1em; }
+.modele-studio .cv-rubrique { border-bottom: 2px solid var(--couleur-cv-milieu); }
+
+.modele-horizon .cv-entete { background: white; border-radius: 0; border-bottom: 4px solid var(--couleur-cv); text-align: center; }
+.modele-horizon .cv-nom { color: var(--couleur-cv-texte); }
+.modele-horizon .cv-rubrique { border-bottom: 1px solid var(--couleur-cv); text-align: center; }
+
+.modele-bicolore .cv-entete { background: var(--couleur-cv); border-radius: 0; color: #172033; }
+.modele-bicolore .cv-entete .cv-nom,
+.modele-bicolore .cv-entete .cv-titre,
+.modele-bicolore .cv-entete .cv-contact { color: #172033; opacity: 1; }
+.modele-bicolore .cv-lateral { background: var(--couleur-cv-clair); padding: 1em; }
+.modele-bicolore .cv-rubrique { border-bottom: 1px solid var(--couleur-cv); }
+
+.modele-magazine .cv-entete { background: white; border-radius: 0; border-bottom: 3px double var(--couleur-cv); }
+.modele-magazine .cv-nom { font-family: "DejaVu Serif", Georgia, serif; color: var(--couleur-cv-texte); }
+.modele-magazine .cv-lateral { border-right: 1px solid var(--couleur-cv-milieu); }
+.modele-magazine .cv-rubrique { background: var(--couleur-cv-clair); border: 0; padding: 0.3em 0.5em; }
+
+.modele-corporate .cv-entete { background: var(--couleur-cv-clair); border-radius: 0; border-bottom: 3px solid var(--couleur-cv); }
+.modele-corporate .cv-nom { color: var(--couleur-cv-texte); }
+.modele-corporate .cv-rubrique { border: 0; border-left: 4px solid var(--couleur-cv); padding-left: 0.5em; }
+
+/* Six nouveaux modèles ATS : des différences de style, une lecture linéaire.
+   Les titres restent du texte et le fond de la page reste blanc. */
+.modele-ats-sobre .cv-entete { background: white; border-radius: 0; border-bottom: 1px solid var(--couleur-cv); }
+.modele-ats-sobre .cv-nom { color: var(--couleur-cv-texte); }
+.modele-ats-sobre .cv-rubrique { border-bottom: 1px solid var(--couleur-cv); }
+
+.modele-ats-executif .cv-entete { background: var(--couleur-cv-clair); border-radius: 0; border-top: 4px solid var(--couleur-cv); }
+.modele-ats-executif .cv-nom { color: var(--couleur-cv-texte); font-family: "DejaVu Serif", Georgia, serif; }
+.modele-ats-executif .cv-rubrique { border-bottom: 2px solid var(--couleur-cv); }
+
+.modele-ats-chronologique .cv-entete { background: white; border-radius: 0; border-left: 4px solid var(--couleur-cv); }
+.modele-ats-chronologique .cv-rubrique { background: var(--couleur-cv-clair); padding: 0.3em 0.5em; border: 0; }
+.modele-ats-chronologique .cv-date { color: var(--couleur-cv-texte); }
+
+.modele-ats-minimal .cv-entete { background: white; border-radius: 0; padding-left: 0; padding-right: 0; }
+.modele-ats-minimal .cv-nom { color: var(--couleur-cv-texte); }
+.modele-ats-minimal .cv-rubrique { border: 0; padding-bottom: 0; }
+
+.modele-ats-technique .cv-entete { background: white; border-radius: 0; border-top: 3px solid var(--couleur-cv); border-bottom: 1px solid var(--couleur-cv); }
+.modele-ats-technique .cv-rubrique { border: 0; border-left: 3px solid var(--couleur-cv); padding-left: 0.5em; }
+.modele-ats-technique .cv-titre { color: var(--couleur-cv-texte); }
+
+.modele-ats-premium .cv-entete { background: white; border-radius: 0; text-align: center; border-bottom: 3px double var(--couleur-cv); }
+.modele-ats-premium .cv-nom { color: var(--couleur-cv-texte); font-family: "DejaVu Serif", Georgia, serif; }
+.modele-ats-premium .cv-rubrique { border-bottom: 1px solid var(--couleur-cv); }

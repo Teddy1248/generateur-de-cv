@@ -30,12 +30,18 @@ champs.forEach(function (champ) {
 // 2) Changement de modèle de CV
 const selectModele = document.getElementById("modele");
 const carteCV = document.getElementById("previsualisation_cv");
+const catalogueModeles = JSON.parse(document.getElementById("modeles-cv").textContent);
+const optionATS = document.getElementById("ats");
+const dernierModele = { ats: selectModele.value, visuels: null };
 
 function appliquerModele() {
     Array.from(carteCV.classList).forEach(function (classe) {
         if (classe.startsWith("modele-")) carteCV.classList.remove(classe);
     });
     carteCV.classList.add("modele-" + selectModele.value);
+    carteCV.classList.toggle("colonne-unique",
+        optionATS.checked || !catalogueModeles.deuxColonnes.includes(selectModele.value));
+    dernierModele[optionATS.checked ? "ats" : "visuels"] = selectModele.value;
 }
 selectModele.addEventListener("change", appliquerModele);
 
@@ -70,13 +76,22 @@ choixCouleurs.forEach(function (choix) {
     });
 });
 
-// Le mode ATS conserve les couleurs et applique une lecture sur une colonne.
-const optionATS = document.getElementById("ats");
+// Le menu propose les modèles du mode choisi et conserve le dernier choix.
 function appliquerATS() {
+    const mode = optionATS.checked ? "ats" : "visuels";
+    const modeles = catalogueModeles[mode];
+    const choixActuel = selectModele.value;
+    const choix = dernierModele[mode] || choixActuel;
+    selectModele.replaceChildren();
+    Object.entries(modeles).forEach(function ([valeur, libelle]) {
+        selectModele.add(new Option(libelle, valeur));
+    });
+    selectModele.value = Object.hasOwn(modeles, choix) ? choix : "moderne";
     carteCV.classList.toggle("mode-ats", optionATS.checked);
     document.getElementById("conseil_ats").textContent = optionATS.checked
-        ? "Une colonne, sans photo, avec du texte sélectionnable. Le style et la couleur choisis sont conservés."
-        : "Mode visuel : la photo et les deux colonnes sont disponibles sur les modèles d’origine. Pour une candidature via un ATS, activez le mode recommandé.";
+        ? "Une colonne, sans photo, avec du texte sélectionnable. Choisissez un modèle adapté aux ATS et sa couleur."
+        : "Mode visuel : choisissez un modèle avec une ou deux colonnes et ajoutez une photo si vous le souhaitez.";
+    appliquerModele();
 }
 optionATS.addEventListener("change", appliquerATS);
 
@@ -90,6 +105,12 @@ const statutPhoto = document.getElementById("photo_statut");
 const formulaireCV = document.querySelector(".cv-form");
 const boutonPDF = formulaireCV.querySelector('button[type="submit"]');
 let numeroPhoto = 0;
+let photoEnCours = false;
+let exportEnCours = false;
+
+function actualiserBoutonPDF() {
+    boutonPDF.disabled = photoEnCours || exportEnCours;
+}
 
 // N'envoyer que la version utile : le fichier original peut peser 10 Mo.
 // L'événement formdata agit sur l'envoi sans effacer la photo sélectionnée.
@@ -141,7 +162,8 @@ inputPhoto.addEventListener("change", async function () {
     imagePhoto.classList.add("d-none");
     imagePhoto.removeAttribute("src");
     textePhoto.classList.remove("d-none");
-    boutonPDF.disabled = false;
+    photoEnCours = false;
+    actualiserBoutonPDF();
     const fichier = inputPhoto.files[0];
     if (!fichier) return;
     if (fichier.size <= 0 || fichier.size > 10 * 1024 * 1024) {
@@ -150,7 +172,8 @@ inputPhoto.addEventListener("change", async function () {
         erreurPhoto.classList.remove("d-none");
         return;
     }
-    boutonPDF.disabled = true;
+    photoEnCours = true;
+    actualiserBoutonPDF();
     statutPhoto.textContent = "Préparation de la photo…";
     try {
         let jpeg;
@@ -178,7 +201,10 @@ inputPhoto.addEventListener("change", async function () {
         erreurPhoto.textContent = "Photo non ajoutée : " + (erreur.message || "format non pris en charge sur cet hébergement.");
         erreurPhoto.classList.remove("d-none");
     } finally {
-        if (selection === numeroPhoto) boutonPDF.disabled = false;
+        if (selection === numeroPhoto) {
+            photoEnCours = false;
+            actualiserBoutonPDF();
+        }
     }
 });
 
@@ -270,7 +296,6 @@ boutonsSupprimer.forEach(function (bouton) {
 
 // Initialisation (y compris lors d'un retour du navigateur).
 function initialiserApercu() {
-    appliquerModele();
     appliquerATS();
     const couleur = document.querySelector('input[name="couleur"]:checked');
     if (couleur) {
@@ -286,3 +311,49 @@ document.querySelectorAll(".section-card.d-none").forEach(function (bloc) {
 });
 window.addEventListener("pageshow", initialiserApercu);
 initialiserApercu();
+
+
+// 6) Télécharger le PDF sans quitter le formulaire.
+// Un CV trop long reçoit un message du serveur : les saisies restent intactes.
+const statutExport = document.getElementById("statut_export");
+formulaireCV.addEventListener("submit", async function (evenement) {
+    evenement.preventDefault();
+    if (exportEnCours || boutonPDF.disabled) return;
+    exportEnCours = true;
+    actualiserBoutonPDF();
+    statutExport.classList.remove("text-danger");
+    statutExport.textContent = "Préparation du PDF sur une page A4…";
+    try {
+        const reponse = await fetch(formulaireCV.action, {
+            method: "POST",
+            body: new FormData(formulaireCV)
+        });
+        if (!reponse.ok) {
+            const message = reponse.status === 422 ? await reponse.text() : "";
+            throw new Error(message || "Le PDF n’a pas pu être généré. Réessayez.");
+        }
+        if (!(reponse.headers.get("Content-Type") || "").includes("application/pdf")) {
+            throw new Error("Le serveur n’a pas renvoyé un PDF. Vérifiez la configuration PHP.");
+        }
+        // Le nom, validé côté serveur, est transmis en UTF-8.
+        const disposition = reponse.headers.get("Content-Disposition") || "";
+        const nomUTF8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        const nomSimple = disposition.match(/filename="([^"]+)"/i);
+        const nom = nomUTF8 ? decodeURIComponent(nomUTF8[1]) : (nomSimple ? nomSimple[1] : "cv.pdf");
+        const url = URL.createObjectURL(await reponse.blob());
+        const lien = document.createElement("a");
+        lien.href = url;
+        lien.download = nom;
+        document.body.appendChild(lien);
+        lien.click();
+        lien.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+        statutExport.textContent = "Votre CV A4 est prêt. Le téléchargement a été lancé.";
+    } catch (erreur) {
+        statutExport.classList.add("text-danger");
+        statutExport.textContent = erreur.message || "Impossible de télécharger le CV.";
+    } finally {
+        exportEnCours = false;
+        actualiserBoutonPDF();
+    }
+});

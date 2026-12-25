@@ -99,10 +99,10 @@ body {
     top: 22px;
     min-height: 760px;
     background: #ffffff;
-    --couleur-cv: #4fb9f5;
-    --couleur-cv-clair: #dff5ff;
-    --couleur-cv-milieu: #8edcff;
-    --couleur-cv-texte: #135d9d;
+    --couleur-cv: #b9ddf7;
+    --couleur-cv-clair: #e8f4fc;
+    --couleur-cv-milieu: #cfe8fa;
+    --couleur-cv-texte: #125895;
 }
 
 h2 {
@@ -375,7 +375,7 @@ textarea.form-control {
 
 .preview-date {
     margin-bottom: 2px;
-    color: #172b45 !important;
+    color: #172b45;
     font-weight: 850;
 }
 
@@ -480,43 +480,55 @@ textarea.form-control {
 .preview-card [id="previsualisation_description"],
 .preview-item > p:last-child { white-space: pre-line; }
 
-/* Les six nouveaux modèles ont une structure linéaire. */
-.mode-ats .preview-layout,
-.modele-epure .preview-layout,
-.modele-elegant .preview-layout,
-.modele-professionnel .preview-layout,
-.modele-compact .preview-layout,
-.modele-academique .preview-layout,
-.modele-essentiel .preview-layout {
+/* La structure dépend du mode et du modèle choisi dans config.php. */
+.colonne-unique .preview-layout {
     display: flex; flex-direction: column; gap: 20px; border: 0; border-radius: 0;
 }
-.mode-ats .preview-main,
-.modele-epure .preview-main,
-.modele-elegant .preview-main,
-.modele-professionnel .preview-main,
-.modele-compact .preview-main,
-.modele-academique .preview-main,
-.modele-essentiel .preview-main { order: -1; }
+.colonne-unique .preview-main { order: -1; }
 .mode-ats .preview-sidebar, .mode-ats .preview-main { padding: 0; background: #fff; }
 .mode-ats .photo-preview { display: none; }
 .preview-card h2, .preview-name { letter-spacing: normal; }
 
 .modele-epure .preview-top { padding: 4px 0 14px; border-radius: 0; border-bottom: 3px solid var(--couleur-cv); background: white; }
 .modele-epure h2 { border: 0; }
-.modele-elegant .preview-top { border-left: 5px solid var(--couleur-cv-texte); border-radius: 0; background: var(--couleur-cv-clair); }
+.modele-elegant .preview-top { border-left: 5px solid var(--couleur-cv); border-radius: 0; background: var(--couleur-cv-clair); }
 .modele-elegant .preview-name { font-family: Georgia, serif; }
-.modele-professionnel .preview-top { border-radius: 0; border-top: 6px solid var(--couleur-cv-texte); background: var(--couleur-cv-clair); }
+.modele-professionnel .preview-top { border-radius: 0; border-top: 6px solid var(--couleur-cv); background: var(--couleur-cv-clair); }
 .modele-professionnel h2 { padding: 5px 8px; border: 0; background: var(--couleur-cv-clair); }
 .modele-compact .preview-top { padding: 12px 15px; }
 .modele-compact .preview-name { font-size: 1.65rem; }
 .modele-compact p, .modele-compact li { font-size: .88rem; line-height: 1.3; }
 .modele-compact h2 { margin-top: 14px; margin-bottom: 5px; }
 .modele-compact .preview-item { margin-bottom: 6px; padding-bottom: 4px; }
-.modele-academique .preview-top { padding: 4px 0 14px; border-radius: 0; border-bottom: 2px solid var(--couleur-cv-texte); background: white; }
+.modele-academique .preview-top { padding: 4px 0 14px; border-radius: 0; border-bottom: 2px solid var(--couleur-cv); background: white; }
 .modele-academique .preview-name { font-family: Georgia, serif; }
-.modele-academique h2 { border-bottom: 2px solid var(--couleur-cv-texte); }
+.modele-academique h2 { border-bottom: 2px solid var(--couleur-cv); }
 .modele-essentiel .preview-top { padding: 4px 0 14px 15px; border-radius: 0; border-left: 4px solid var(--couleur-cv); background: white; }
 .modele-essentiel h2 { padding-left: 9px; border: 0; border-left: 3px solid var(--couleur-cv); }
 
 /* Les noms de couleur plus longs restent dans leur carte, même sur mobile. */
 .theme-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+
+
+/* Pour les nouveaux modèles centrés, le bloc de texte occupe la largeur. */
+.modele-horizon .preview-top > div:last-child,
+.modele-ats-premium .preview-top > div:last-child { flex: 1; min-width: 0; }
+.preview-card .cv-rubrique { overflow-wrap: anywhere; }
+.preview-card .preview-item, .preview-card li, .preview-card p { overflow-wrap: anywhere; }
+
+.modele-ats-chronologique .preview-date { color: var(--couleur-cv-texte); }
+
+/* En une colonne, les éléments courts sont alignés comme dans le PDF. */
+.colonne-unique .preview-sidebar ul { padding-left: 0; }
+.colonne-unique .preview-sidebar li { display: inline; }
+.colonne-unique .preview-sidebar li:not(:last-child)::after { content: " ; "; }
+.colonne-unique .preview-item > p { display: inline; }
+.colonne-unique .preview-date::after { content: " — "; }
+@media (max-width: 767.98px) {
+    .preview-card:not(.colonne-unique) .preview-layout { display: block; }
+    .modele-magazine .preview-sidebar { border-right: 0; }
+}
+
+/* Les nouvelles palettes gardent les mêmes cartes sans allonger le formulaire. */
+.theme-grid { max-height: 340px; overflow-y: auto; padding: 4px; }
+.theme-choice { min-width: 0; overflow-wrap: anywhere; }
